@@ -532,7 +532,10 @@ var AudioPlayr;
          */
         AudioPlayr.prototype.playSound = function (sound) {
             if (sound && sound.play) {
-                sound.play();
+                var result = sound.play();
+                if (result && typeof result.catch === 'function') {
+                    result.catch(function () {});
+                }
                 return true;
             }
             return false;

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Super Mario Bros - Leaderboards</title>
+    <link href="favicon.ico" rel="shortcut icon">
+    <link href="Fonts/google-fonts.css" rel="stylesheet" />
+    <style>
+        @font-face {
+            font-family: 'Press Start';
+            src: url('Fonts/pressstart2p-webfont.woff') format('woff'),
+                 url('Fonts/pressstart2p-webfont.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            color: #fff;
+            font-family: 'Press Start', monospace;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 18px;
+            color: #ffcc33;
+            margin-bottom: 24px;
+        }
+
+        .back-to-game {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .back-to-game a {
+            color: #00b2ff;
+            text-decoration: none;
+            font-size: 11px;
+            padding: 8px 16px;
+            border: 2px solid #00b2ff;
+            border-radius: 4px;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .back-to-game a:hover {
+            background: #00b2ff;
+            color: #000;
+        }
+
+        .leaderboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .leaderboard-section {
+            background: #111;
+            padding: 16px;
+            border: 2px solid #333;
+            border-radius: 4px;
+        }
+
+        .leaderboard-section h2 {
+            margin: 0 0 14px 0;
+            font-size: 13px;
+            color: #ffcc33;
+            border-bottom: 2px solid #333;
+            padding-bottom: 8px;
+        }
+
+        .date-selector {
+            margin-bottom: 14px;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .date-selector input[type="date"] {
+            padding: 6px;
+            font-family: 'Press Start', monospace;
+            font-size: 10px;
+            background: #222;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 3px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 1px solid #222;
+        }
+
+        .leaderboard-table th {
+            color: #999;
+            font-size: 9px;
+        }
+
+        .leaderboard-table tr:nth-child(1) td { color: #FFD700; font-weight: bold; }
+        .leaderboard-table tr:nth-child(2) td { color: #C0C0C0; font-weight: bold; }
+        .leaderboard-table tr:nth-child(3) td { color: #CD7F32; font-weight: bold; }
+
+        .loading { text-align: center; color: #666; padding: 16px; font-size: 10px; }
+        .error { text-align: center; color: #ff4444; padding: 16px; font-size: 10px; }
+
+        .pagination {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 10px;
+        }
+
+        .pagination button {
+            font-family: 'Press Start', monospace;
+            font-size: 9px;
+            padding: 6px 12px;
+            margin: 0 4px;
+            background: #222;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .pagination button:hover:not(:disabled) { background: #444; }
+        .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        #page-info { color: #999; }
+
+        @media (max-width: 768px) {
+            .leaderboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SUPER MARIO BROS LEADERBOARDS</h1>
+
+        <div class="back-to-game">
+            <a href="index.html">&larr; Back to Game</a>
+        </div>
+
+        <div class="leaderboard-grid">
+            <div class="leaderboard-section">
+                <h2>ALL-TIME TOP 5</h2>
+                <div id="alltime-content">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <div class="leaderboard-section">
+                <h2>DAILY LEADERBOARD</h2>
+                <div class="date-selector">
+                    <label for="date-picker">Date: </label>
+                    <input type="date" id="date-picker" />
+                </div>
+                <div id="daily-content">
+                    <div class="loading">Loading...</div>
+                </div>
+                <div class="pagination">
+                    <button id="prev-page" disabled>Prev</button>
+                    <span id="page-info">Page 1</span>
+                    <button id="next-page">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var API_BASE = 'https://10u7j45wk3.execute-api.eu-west-1.amazonaws.com/prod';
+
+        var currentDate = new Date().toISOString().split('T')[0];
+        var currentPage = 1;
+        var pageSize = 20;
+
+        document.getElementById('date-picker').value = currentDate;
+        document.getElementById('date-picker').max = currentDate;
+
+        document.getElementById('date-picker').addEventListener('change', function (e) {
+            currentDate = e.target.value;
+            currentPage = 1;
+            loadDailyLeaderboard();
+        });
+
+        document.getElementById('prev-page').addEventListener('click', function () {
+            if (currentPage > 1) {
+                currentPage--;
+                loadDailyLeaderboard();
+            }
+        });
+
+        document.getElementById('next-page').addEventListener('click', function () {
+            currentPage++;
+            loadDailyLeaderboard();
+        });
+
+        function loadAllTimeTop5() {
+            if (!API_BASE) {
+                document.getElementById('alltime-content').innerHTML = '<div class="error">Backend not configured</div>';
+                return;
+            }
+            var content = document.getElementById('alltime-content');
+            fetch(API_BASE + '/leaderboard/alltime?limit=5')
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.leaderboard && data.leaderboard.length > 0) {
+                        var html = '<table class="leaderboard-table"><thead><tr>' +
+                            '<th>Rank</th><th>Player</th><th>Score</th><th>Coins</th><th>Date</th>' +
+                            '</tr></thead><tbody>';
+                        data.leaderboard.forEach(function (entry, idx) {
+                            html += '<tr><td>' + (idx + 1) + '</td><td>' +
+                                entry.nickname + '</td><td>' + entry.score.toLocaleString() +
+                                '</td><td>' + entry.coins +
+                                '</td><td>' + new Date(entry.timestamp).toLocaleDateString() +
+                                '</td></tr>';
+                        });
+                        html += '</tbody></table>';
+                        content.innerHTML = html;
+                    } else {
+                        content.innerHTML = '<div class="error">No scores yet!</div>';
+                    }
+                })
+                .catch(function () {
+                    content.innerHTML = '<div class="error">Failed to load scores</div>';
+                });
+        }
+
+        function loadDailyLeaderboard() {
+            if (!API_BASE) {
+                document.getElementById('daily-content').innerHTML = '<div class="error">Backend not configured</div>';
+                return;
+            }
+            var content = document.getElementById('daily-content');
+            var prevBtn = document.getElementById('prev-page');
+            var nextBtn = document.getElementById('next-page');
+            var pageInfo = document.getElementById('page-info');
+
+            content.innerHTML = '<div class="loading">Loading...</div>';
+
+            var offset = (currentPage - 1) * pageSize;
+            var url;
+            if (currentDate === new Date().toISOString().split('T')[0]) {
+                url = API_BASE + '/leaderboard/daily?limit=' + pageSize + '&offset=' + offset;
+            } else {
+                url = API_BASE + '/leaderboard/history?date=' + currentDate + '&limit=' + pageSize + '&offset=' + offset;
+            }
+
+            fetch(url)
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.leaderboard && data.leaderboard.length > 0) {
+                        var html = '<table class="leaderboard-table"><thead><tr>' +
+                            '<th>Rank</th><th>Player</th><th>Score</th><th>Coins</th><th>Time</th>' +
+                            '</tr></thead><tbody>';
+                        data.leaderboard.forEach(function (entry) {
+                            html += '<tr><td>' + entry.rank + '</td><td>' +
+                                entry.nickname + '</td><td>' + entry.score.toLocaleString() +
+                                '</td><td>' + entry.coins +
+                                '</td><td>' + new Date(entry.timestamp).toLocaleTimeString() +
+                                '</td></tr>';
+                        });
+                        html += '</tbody></table>';
+                        content.innerHTML = html;
+
+                        pageInfo.textContent = 'Page ' + currentPage;
+                        prevBtn.disabled = currentPage === 1;
+                        nextBtn.disabled = data.leaderboard.length < pageSize;
+
+                        if (data.total_players) {
+                            var totalPages = Math.ceil(data.total_players / pageSize);
+                            pageInfo.textContent = 'Page ' + currentPage + ' of ' + totalPages +
+                                ' (' + data.total_players + ' players)';
+                        }
+                    } else {
+                        content.innerHTML = '<div class="error">No scores for this date</div>';
+                        prevBtn.disabled = true;
+                        nextBtn.disabled = true;
+                    }
+                })
+                .catch(function () {
+                    content.innerHTML = '<div class="error">Failed to load scores</div>';
+                    prevBtn.disabled = true;
+                    nextBtn.disabled = true;
+                });
+        }
+
+        loadAllTimeTop5();
+        loadDailyLeaderboard();
+    </script>
+</body>
+</html>

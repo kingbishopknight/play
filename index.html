@@ -5,35 +5,47 @@
     <title>Play Super Mario Bros | HTML5</title>
     <meta name="keywords" content="fullscreenmario, playmario, play, mario, super, online game, html5, super mario, new mario games, bowser, mushroom kingdom, flash mario, Bros, JavaScript, MVC, Level, Leveleditor" />
     <meta name="description" content="PlayMario.org is a free HTML5 remake of Nintendo's original Super Mario Bros. Play it here!" />
-    <link href="assets/index.min.css" rel="stylesheet" />
+    <link href="assets/index.css" rel="stylesheet" />
     <link href="favicon.ico" rel="shortcut icon">
 </head>
 <body>
 	<header>
-		<img id="Logo" src="assets/logo-large.png" alt="PlayMario" align="left" />
+		<div id="header-content">
+			<div id="header-left">
+				<img id="Logo" src="assets/logo-large.png" alt="PlayMario" />
+			</div>
+			<div id="header-center">
+				<div id="sphere-wallet-section">
+					<button id="sphere-connect-btn" class="sphere-btn">Connect Sphere Wallet</button>
+					<div id="sphere-wallet-info" style="display: none;">
+						<span class="sphere-label">ID:</span>
+						<span id="sphere-address">-</span>
+						<span class="sphere-label">BAL:</span>
+						<span id="sphere-balance">-</span>
+						<button id="sphere-disconnect-btn" class="sphere-btn-small" style="display: none;">X</button>
+					</div>
+					<button id="sphere-deposit-btn" class="sphere-btn" style="display: none;">Play (100 UCT)</button>
+					<div id="sphere-error" style="display: none;"></div>
+				</div>
+				<div id="sphere-status-msg"></div>
+			</div>
+			<div id="header-right" style="display: none;">
+				<div id="header-leaderboard">
+					<div class="header-lb-title">TODAY'S TOP <a href="leaderboard.html">[more]</a></div>
+					<div id="header-lb-entries">Loading...</div>
+				</div>
+			</div>
+		</div>
 	</header>
-	
+
 	<section id="game">
 	<center style="border:1px dashed #fff;margin:30px 0px 0px 0px">
 	<p style="margin-top: 160px"><img src="assets/loading.gif"></p>
 	<h2 style="margin-bottom: 170px"><b style="color:#00b2ff">Please Wait! The game is loading ...</b></h2>
 	</center></section>
-	
-	<section id="controls"></section>
-	
-	<section id="explanation" class="section-text">
-	PlayMario is a free HTML5 remake of Nintendo's original Super Mario Bros. It includes the original 32 levels, a random map generator, and over a dozen custom mods. Start playing Now...
-	</section>
-	
-	<section id="credits" class="section-text">
-		PlayMario was made possible first and foremost by Nintendo, who originally created Mario and has since maintained the series. It would also not have been possible without the dedicated efforts of the Mario fan community over the past three decades, in particular <a href="http://www.themushroomkingdom.net/" target="_blank">themushroomkingdom.net</a>.
-	</section>
 
-	<section id="legal" class="section-text">
-		<small><em>Mario, Super Mario Brothers, and all associated games and media are property of Nintendo and/or Nintendo of America Inc., and are protected by United States and international copyright, trademark and other intellectual property laws.</em></small><br><br>
-		<small><em>PlayMario is a community effort to make the Super Mario Bros playable in a web browser. We are not associated with Nintendo.</em></small>
-	</section>
-	<br>
+	<section id="controls"></section>
+
 
 
     <!--  =======================  GAME CORE FILES  ========================  -->
@@ -122,6 +134,8 @@
     <script src="settings/sprites.js" type="text/javascript"></script>
     <script src="settings/touch.js" type="text/javascript"></script>
     <script src="settings/ui.js" type="text/javascript"></script>
+    <script src="js/sphere-connect.js" type="text/javascript"></script>
+    <script src="mario-integration.js" type="text/javascript"></script>
     <script src="index.js" type="text/javascript"></script>
 </body>
 </html>

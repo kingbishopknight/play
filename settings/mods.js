@@ -726,6 +726,63 @@ PlayMarioJas.PlayMarioJas.settings.mods = {
                     this.PixelDrawer.setNoRefill(false);
                 }
             }
+        }, {
+            "name": "Sphere Wallet",
+            "description": "Unicity Sphere wallet integration for play-to-earn.",
+            "author": {
+                "name": "Unicity",
+                "email": "support@unicity.network"
+            },
+            "enabled": true,
+            "events": {
+                "onGameStart": function (mod) {
+                    var FSM = this;
+                    mod.settings.gameStartTime = Date.now();
+                    mod.settings.coinsAtStart = FSM.ItemsHolder.getItem("coins") || 0;
+                    if (window.SphereWallet && !window.SphereWallet.isDepositPaid) {
+                        setTimeout(function () { FSM.GamesRunner.pause(); }, 0);
+                    }
+                },
+                "onGameOver": function (mod) {
+                    var FSM = this;
+                    var score = FSM.ItemsHolder.getItem("score") || 0;
+                    var totalCoins = FSM.ItemsHolder.getItem("coins") || 0;
+                    var coinsCollected = totalCoins - (mod.settings.coinsAtStart || 0);
+                    if (coinsCollected < 0) coinsCollected = totalCoins;
+
+                    if (window.SphereWallet && window.SphereWallet.isConnected) {
+                        window.SphereWallet.requestPayout(coinsCollected);
+                        window.SphereWallet.resetDeposit();
+                        window.SphereWallet.updateUI('gameover');
+                    }
+
+                    if (window.MarioLeaderboard) {
+                        window.MarioLeaderboard.submitScore(score, coinsCollected, mod.settings.gameStartTime);
+                        window.MarioLeaderboard.showGameOver(score, coinsCollected);
+                    }
+
+                    mod.settings.gameStartTime = undefined;
+                    mod.settings.coinsAtStart = 0;
+                },
+                "onSetMap": function (mod) {
+                    var FSM = this;
+                    if (window.SphereWallet && !window.SphereWallet.isDepositPaid) {
+                        setTimeout(function () { FSM.GamesRunner.pause(); }, 0);
+                    }
+                },
+                "onGamePlay": function (mod) {
+                    var FSM = this;
+                    if (window.SphereWallet && !window.SphereWallet.isDepositPaid) {
+                        setTimeout(function () { FSM.GamesRunner.pause(); }, 0);
+                    } else if (window.SphereWallet) {
+                        window.SphereWallet.updateUI('playing');
+                    }
+                }
+            },
+            "settings": {
+                "gameStartTime": undefined,
+                "coinsAtStart": 0
+            }
         }
     ]
 };

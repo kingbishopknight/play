@@ -13,16 +13,186 @@ body {
     background: black;
     color: #fafafa;
     overflow-x: hidden;
-    overflow-y: scroll;
+    overflow-y: auto;
 }
 
+
 header {
-    height: 90px;
-    overflow: hidden;
+    min-height: 90px;
+    padding: 10px 0;
     -ms-user-select: none;
     -moz-user-select: none;
     -webkit-user-select: none;
     user-select: none;
+}
+
+#header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 14px;
+    gap: 14px;
+}
+
+#header-left {
+    flex-shrink: 0;
+}
+
+#header-left #Logo {
+    height: 70px;
+}
+
+#header-center {
+    flex: 1;
+    text-align: center;
+}
+
+#header-right {
+    flex-shrink: 0;
+    position: static;
+    opacity: 1;
+}
+
+/* Sphere Wallet Section */
+#sphere-wallet-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sphere-btn {
+    font-family: 'Press Start', monospace;
+    font-size: 11px;
+    padding: 8px 16px;
+    background: #009966;
+    color: white;
+    border: 2px solid #00cc88;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 140ms;
+}
+
+.sphere-btn:hover:not(:disabled) {
+    background: #00cc88;
+}
+
+.sphere-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sphere-btn-small {
+    font-family: 'Press Start', monospace;
+    font-size: 9px;
+    padding: 4px 8px;
+    background: #660000;
+    color: white;
+    border: 1px solid #990000;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 140ms;
+}
+
+.sphere-btn-small:hover {
+    background: #990000;
+}
+
+#sphere-wallet-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Press Start', monospace;
+    font-size: 10px;
+}
+
+.sphere-label {
+    color: #999;
+    font-size: 9px;
+}
+
+#sphere-address {
+    color: #00cc88;
+}
+
+#sphere-balance {
+    color: #ffcc33;
+}
+
+#sphere-error {
+    font-family: 'Press Start', monospace;
+    font-size: 9px;
+    color: #ff4444;
+    margin-top: 4px;
+    text-align: center;
+}
+
+#sphere-status-msg {
+    font-family: 'Press Start', monospace;
+    font-size: 10px;
+    color: #00b2ff;
+    margin-top: 6px;
+    text-align: center;
+}
+
+/* Header Leaderboard */
+#header-leaderboard {
+    font-family: 'Press Start', monospace;
+    font-size: 9px;
+    min-width: 180px;
+    text-align: left;
+}
+
+.header-lb-title {
+    color: #ffcc33;
+    margin-bottom: 6px;
+    font-size: 10px;
+}
+
+.header-lb-title a {
+    color: #00b2ff;
+    font-size: 8px;
+}
+
+.lb-entry {
+    padding: 2px 0;
+    white-space: nowrap;
+}
+
+.lb-rank {
+    font-weight: bold;
+}
+
+.lb-name {
+    color: #ccc;
+}
+
+.lb-score {
+    color: #ffcc33;
+    font-size: 8px;
+}
+
+.lb-empty {
+    color: #666;
+    font-style: italic;
+}
+
+@media(max-width: 819px) {
+    #header-content {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+    #header-right {
+        opacity: 1;
+    }
+    #header-leaderboard {
+        text-align: center;
+    }
 }
 
 section {
@@ -51,24 +221,7 @@ a {
     }
 
 
-/* Header */
-
-#header-right {
-    position: absolute;
-    top: 0;
-    right: 3px;
-    opacity: 1;
-    -moz-transition: 280ms opacity;
-    -o-transition: 280ms opacity;
-    -webkit-transition: 280ms opacity;
-    transition: 280ms opacity;
-}
-
-@media(max-width: 819px) {
-    #header-right {
-        opacity: 0;
-    }
-}
+/* Header - old rules removed, see new header styles above */
 
 
 /* Game section */
