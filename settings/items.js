@@ -42,9 +42,10 @@ PlayMarioJas.PlayMarioJas.settings.items = {
         },
         "score": {
             "valueDefault": 0,
-            "digits": 6,
+            "digits": 7,
             "hasElement": true,
             "modularity": 100000,
+            "modularKeep": true,
             "onModular": function (EightBitter) {
                 EightBitter.gainLife();
             }
@@ -73,6 +74,7 @@ PlayMarioJas.PlayMarioJas.settings.items = {
             "valueDefault": 0,
             "hasElement": true,
             "modularity": 100,
+            "modularKeep": true,
             "onModular": function (EightBitter) {
                 EightBitter.gainLife();
             }
